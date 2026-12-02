@@ -19,11 +19,22 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .headers(h -> h.frameOptions(f -> f.sameOrigin()))
             .exceptionHandling(e -> e.authenticationEntryPoint((request, response, ex) ->
+<<<<<<< HEAD
                     response.setStatus(401)))
+=======
+                    response.setStatus(401))
+            .accessDeniedHandler((request, response, ex) ->
+                    response.setStatus(403)))
+>>>>>>> 4cded81 (control de imagenes en db)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/reportes").hasRole("TRABAJADOR")
                 .requestMatchers(HttpMethod.GET, "/api/v1/reportes/mios").hasRole("TRABAJADOR")
+<<<<<<< HEAD
+=======
+                .requestMatchers(HttpMethod.POST, "/api/v1/reportes/imagenes").hasRole("TRABAJADOR")
+                .requestMatchers(HttpMethod.GET, "/api/v1/reportes/imagenes/**").hasAnyRole("TRABAJADOR", "SUPERVISOR")
+>>>>>>> 4cded81 (control de imagenes en db)
                 .requestMatchers("/api/v1/reportes/**").hasRole("SUPERVISOR")
                 .anyRequest().authenticated())
             .addFilterBefore(new JwtAuthenticationFilter(jwtService),

@@ -29,7 +29,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     FilterChain chain) throws ServletException, IOException {
 
         String encabezado = request.getHeader("Authorization");
-
         if (encabezado != null && encabezado.startsWith("Bearer ")) {
             try {
                 Claims claims = jwtService.validarToken(encabezado.substring(7));
@@ -41,8 +40,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         List.of(new SimpleGrantedAuthority("ROLE_" + rol)));
 
                 SecurityContextHolder.getContext().setAuthentication(autenticacion);
-            } catch (JwtException | IllegalArgumentException e) {     
-            }
+            }catch (JwtException | IllegalArgumentException e) {
+}
         }
 
         chain.doFilter(request, response);
