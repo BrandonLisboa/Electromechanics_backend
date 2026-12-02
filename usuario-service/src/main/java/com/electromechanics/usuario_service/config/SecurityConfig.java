@@ -36,6 +36,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST,
                         "/api/v1/usuarios/registro",
                         "/api/v1/usuarios/login").permitAll()
+                .requestMatchers(HttpMethod.POST,
+                        "/api/v1/usuarios/recuperar",
+                        "/api/v1/usuarios/restablecer").permitAll()
                 .requestMatchers("/api/v1/usuarios/**").hasRole("SUPERVISOR")
                 .anyRequest().authenticated())
             .addFilterBefore(new JwtAuthenticationFilter(jwtService),
