@@ -90,5 +90,27 @@ public class UsuarioServiceImpl implements UsuarioService {
         usuario.setRol(nuevoRol);
         return toResponse(usuarioRepository.save(usuario));
     });
+    }
+    @Override
+    public UsuarioResponse actualizarPerfil(UUID id, String nombre, String correo, UUID solicitante) {
+    if (!id.equals(solicitante)) {
+        throw new AccionNoPermitidaException("Solo puedes modificar tu propio perfil");
+    }
+
+    Usuario usuario = usuarioRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
+
+    if (nombre != null) {
+        usuario.setNombre(nombre.trim());
+    }
+    if (correo != null) {
+        usuario.setCorreo(correo.trim());
+    }
+
+    return toResponse(usuarioRepository.save(usuario));
 }
-}
+
+    private String normalizarRut(String rut) {
+    return rut.trim().replace(".", "").replace("-", "").toUpperCase();
+}}
+    

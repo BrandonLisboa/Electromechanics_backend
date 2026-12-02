@@ -31,22 +31,26 @@ public class RecuperacionService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    private String normalizarRut(String rut) {
+        return rut.trim().replace(".", "").replace("-", "").toUpperCase();
+    }
+
     @Transactional
     public void solicitarCodigo(String rut) {
-        usuarioRepository.findByRut(rut.trim()).ifPresent(usuario -> {
+        usuarioRepository.findByRut(normalizarRut(rut)).ifPresent(usuario -> {
             String codigo = String.format("%06d", RANDOM.nextInt(1_000_000));
             codigoRepository.deleteByUsuarioId(usuario.getId());
             codigoRepository.save(new CodigoRecuperacion(
                     usuario.getId(),
                     passwordEncoder.encode(codigo),
                     LocalDateTime.now().plusMinutes(15)));
-            log.info("Código de recuperación para {}: {}", rut, codigo);
+            log.info("Código de recuperación para {}: {}", normalizarRut(rut), codigo);
         });
     }
 
     @Transactional
     public void restablecer(String rut, String codigo, String nuevaPassword) {
-        Usuario usuario = usuarioRepository.findByRut(rut.trim())
+        Usuario usuario = usuarioRepository.findByRut(normalizarRut(rut))
                 .orElseThrow(() -> new IllegalArgumentException("Codigo invalido o vencido"));
 
         CodigoRecuperacion registro = codigoRepository
@@ -61,6 +65,6 @@ public class RecuperacionService {
 
         usuario.setPasswordHash(passwordEncoder.encode(nuevaPassword.trim()));
         usuarioRepository.save(usuario);
-        codigoRepository.deleteByUsuarioId(usuario.getId());
+        codigoRepository.deleteByUsuarioId(usuario.getId()); // un solo uso
     }
 }

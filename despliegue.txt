@@ -41,6 +41,7 @@ COMANDOS
    docker compose up -d                         levantar de nuevo
    docker compose up --build -d usuario-service reconstruir un servicio
    docker compose down -v                       borrar todo, incluidos los datos
+   docker compose logs usuario-service --tail 50   ver el log de usuario-service
 
 PROBLEMAS COMUNES
 - "empty compose file": ejecutar desde la carpeta que contiene docker-compose.yml
