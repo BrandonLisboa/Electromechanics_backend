@@ -5,6 +5,7 @@ import com.electromechanics.usuario_service.dto.LoginRequest;
 import com.electromechanics.usuario_service.dto.LoginResponse;
 import com.electromechanics.usuario_service.dto.RegistroRequest;
 import com.electromechanics.usuario_service.dto.UsuarioResponse;
+import com.electromechanics.usuario_service.exception.AccionNoPermitidaException;
 import com.electromechanics.usuario_service.model.Usuario;
 import com.electromechanics.usuario_service.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -12,8 +13,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
@@ -63,14 +64,28 @@ public class UsuarioController {
         return ResponseEntity.ok(usuarioService.login(request));
     }
 
+    @Operation(summary = "Cambiar el rol de un usuario (solo supervisor)")
     @PatchMapping("/{id}/rol")
     public ResponseEntity<UsuarioResponse> cambiarRol(@PathVariable UUID id,
-                                                  @Valid @RequestBody CambiarRolRequest request,
-                                                  Authentication auth) {
-    UUID solicitante = UUID.fromString(auth.getName());
+                                                      @Valid @RequestBody CambiarRolRequest request,
+                                                      Authentication auth) {
+        UUID solicitante = UUID.fromString(auth.getName());
 
-    return usuarioService.cambiarRol(id, request.rol(), solicitante)
-            .map(ResponseEntity::ok)
-            .orElseGet(() -> ResponseEntity.notFound().build());
-}
+        return usuarioService.cambiarRol(id, request.rol(), solicitante)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @Operation(summary = "Modificar el perfil propio (nombre y correo)")
+    @PutMapping("/{id}")
+    public ResponseEntity<UsuarioResponse> actualizarPerfil(@PathVariable UUID id,
+                                                            @RequestBody ActualizarPerfilRequest request,
+                                                            Authentication auth) {
+        UUID solicitante = UUID.fromString(auth.getName());
+        return ResponseEntity.ok(usuarioService.actualizarPerfil(
+                id, request.nombre(), request.correo(), solicitante));
+    }
+
+    public record ActualizarPerfilRequest(String nombre, String correo) {
+    }
 }

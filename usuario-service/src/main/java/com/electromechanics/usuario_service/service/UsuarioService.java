@@ -24,4 +24,6 @@ public interface UsuarioService {
     LoginResponse login(LoginRequest request);
 
     Optional<UsuarioResponse> cambiarRol(UUID idObjetivo, Rol nuevoRol, UUID idSolicitante);
+
+    UsuarioResponse actualizarPerfil(UUID id, String nombre, String correo, UUID solicitante);
 }

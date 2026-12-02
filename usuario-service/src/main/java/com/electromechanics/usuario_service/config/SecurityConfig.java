@@ -25,8 +25,9 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .headers(h -> h.frameOptions(f -> f.sameOrigin()))
-            .exceptionHandling(e -> e.authenticationEntryPoint((request, response, ex) ->
-                    response.setStatus(401)))
+            .exceptionHandling(e -> e
+                .authenticationEntryPoint((request, response, ex) -> response.setStatus(401))
+                .accessDeniedHandler((request, response, ex) -> response.setStatus(403)))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
                         "/swagger-ui/**",
@@ -35,7 +36,10 @@ public class SecurityConfig {
                         "/h2-console/**").permitAll()
                 .requestMatchers(HttpMethod.POST,
                         "/api/v1/usuarios/registro",
-                        "/api/v1/usuarios/login").permitAll()
+                        "/api/v1/usuarios/login",
+                        "/api/v1/usuarios/recuperar",
+                        "/api/v1/usuarios/restablecer").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/api/v1/usuarios/*").authenticated()
                 .requestMatchers("/api/v1/usuarios/**").hasRole("SUPERVISOR")
                 .anyRequest().authenticated())
             .addFilterBefore(new JwtAuthenticationFilter(jwtService),
